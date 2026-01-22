@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>HH Remote Multi-Service Call Center | Cbiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --primary: #1f4f7b;
+      --primary-dark: #163754;
+      --accent: #f4b000;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-main: #1f2933;
+      --text-muted: #6b7280;
+      --danger: #c0392b;
+      --success: #1b9c5c;
+      --border: #d1d5db;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    /* Layout */
+    .app-container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 24px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header.app-header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .user-header-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .user-pill {
+      background: rgba(15, 23, 42, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .logout-btn {
+      border: none;
+      background: rgba(248, 250, 252, 0.1);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .logout-btn:hover {
+      background: rgba(248, 250, 252, 0.2);
+      transform: translateY(-1px);
+    }
+
+    main {
+      display: flex;
+      flex: 1;
+      min-height: 480px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 230px;
+      border-right: 1px solid var(--border);
+      background: #f9fafb;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .nav-section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item-btn {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.08s ease;
+    }
+
+    .nav-item-btn span.label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-item-btn .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .nav-item-btn.active {
+      background: #e5f0ff;
+      color: var(--primary-dark);
+    }
+
+    .nav-item-btn.active .dot {
+      background: var(--accent);
+    }
+
+    .nav-item-btn:hover {
+      background: #e5e7eb;
+      transform: translateY(-1px);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    /* Content area */
+    .content {
+      flex: 1;
+      padding: 20px 24px;
+      background: #f3f4f6;
+      overflow-y: auto;
+    }
+
+    .content-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .page-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .page-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .page-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #e5f0ff;
+      color: var(--primary-dark);
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .card-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #f3f4f6;
+      color: var(--text-muted);
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    /* Service picker */
+    .service-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .service-btn {
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .service-btn span.service-name {
+      font-weight: 600;
+    }
+
+    .service-btn span.service-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .service-btn.active {
+      background: #e5f0ff;
+      border-color: var(--primary);
+    }
+
+    .service-btn:hover {
+      background: #eef2ff;
+      transform: translateY(-1px);
+    }
+
+    /* Resource center */
+    .resource-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .resource-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      font-size: 0.85rem;
+    }
+
+    .resource-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .resource-title {
+      font-weight: 500;
+    }
+
+    .resource-tagline {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .resource-chip {
+      font-size: 0.7rem;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #e5f0ff;
+      color: var(--primary-dark);
+    }
+
+    .resource-link {
+      font-size: 0.8rem;
+      color: var(--primary-dark);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .resource-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Profile / forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.85rem;
+    }
+
+    .form-field label {
+      font-weight: 500;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      padding: 7px 9px;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      background: #f9fafb;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2);
+      background: #ffffff;
+    }
+
+    .form-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover {
+      background: #e5e7eb;
+    }
+
+    .helper-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Login screen */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.95));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #0b1220;
+      border-radius: 18px;
+      padding: 22px 22px 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .login-header {
+      margin-bottom: 14px;
+    }
+
+    .login-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f9fafb;
+    }
+
+    .login-subtitle {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .login-badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .login-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      font-size: 0.7rem;
+    }
+
+    .login-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    .login-form {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .login-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+    }
+
+    .login-field label {
+      color: #e5e7eb;
+    }
+
+    .login-field input,
+    .login-field select {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      outline: none;
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .login-field input:focus,
+    .login-field select:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.4);
+      background: #020617;
+    }
+
+    .login-footer {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .login-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 16px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f97316, #facc15);
+      color: #111827;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .login-hint {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      color: #6b7280;
+    }
+
+    .login-error {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: #fecaca;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      main {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .nav-item-btn {
+        font-size: 0.8rem;
+        padding: 6px 8px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-container {
+        margin: 0;
+        border-radius: 0;
+      }
+      header.app-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .user-header-info {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .login-card {
+        margin: 0 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login overlay -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-title">HH Remote Multi-Service Call Center</div>
+        <div class="login-subtitle">
+          Internal access portal for Cbiz call center agents. Use your assigned credentials to begin your shift.
+        </div>
+        <div class="login-badge-row">
+          <div class="login-badge">
+            <span class="login-badge-dot"></span>
+            <span>Remote-ready · Multi-service routing</span>
+          </div>
+          <span>Cbiz Internal · v0.1 Prototype</span>
+        </div>
+      </div>
+
+      <form class="login-form" id="loginForm">
+        <div class="login-field">
+          <label for="loginName">Display name</label>
+          <input type="text" id="loginName" placeholder="e.g., J. Bullock" required />
+        </div>
+        <div class="login-field">
+          <label for="loginId">Agent ID</label>
+          <input type="text" id="loginId" placeholder="e.g., HH-2047" required />
+        </div>
+        <div class="login-field">
+          <label for="loginService">Preferred service for this session</label>
+          <select id="loginService">
+            <option value="">Select a service (optional)</option>
+            <option value="Fundraising">Fundraising</option>
+            <option value="Collections">Collections</option>
+            <option value="Customer Service">Customer Service</option>
+            <option value="Sales">Sales</option>
+            <option value="Lead Generation">Lead Generation</option>
+            <option value="Answering Service">Answering Service</option>
+          </select>
+        </div>
+        <div class="login-footer">
+          <div>
+            <div>Single sign-on simulated for prototype only.</div>
+            <div class="login-hint">In production, this connects to your real auth provider.</div>
+          </div>
+          <button type="submit" class="login-btn">
+            <span>Enter workspace</span>
+            <span>→</span>
+          </button>
+        </div>
+        <div class="login-error" id="loginError" style="display:none;">
+          For this prototype, any non-empty name and agent ID will log you in.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main app -->
+  <div class="app-container" id="appContainer" style="display:none;">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-title">HH Remote Multi-Service Call Center</div>
+        <div class="brand-subtitle">A Cbiz subsidiary · Internal operations hub</div>
+      </div>
+      <div class="user-header-info">
+        <div class="user-pill">
+          <span class="status-dot"></span>
+          <span id="headerUserName">Agent</span>
+          <span style="opacity:0.7;">·</span>
+          <span id="headerUserId">ID</span>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Log out</button>
+      </div>
+    </header>
+
+    <main>
+      <aside class="sidebar">
+        <div>
+          <div class="nav-section-title">Workspace</div>
+          <ul class="nav-list">
+            <li>
+              <button class="nav-item-btn active" data-page="dashboard">
+                <span class="label">
+                  <span class="dot"></span>
+                  <span>Dashboard</span>
+                </span>
+                <span>⌂</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" data-page="services">
+                <span class="label">
+                  <span class="dot"></span>
+                  <span>Service picker</span>
+                </span>
+                <span>⇄</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" data-page="resources">
+                <span class="label">
+                  <span class="dot"></span>
+                  <span>Resource center</span>
+                </span>
+                <span>☰</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item-btn" data-page="profile">
+                <span class="label">
+                  <span class="dot"></span>
+                  <span>Profile & settings</span>
+                </span>
+                <span>⚙</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sidebar-footer">
+          <div>Cbiz · Internal use only</div>
+          <div>Session: <span id="sidebarServiceLabel">Unassigned</span></div>
+        </div>
+      </aside>
+
+      <section class="content">
+        <div class="content-inner">
+          <!-- Dashboard -->
+          <div class="page" id="page-dashboard">
+            <div class="page-title-row">
+              <div>
+                <div class="page-title">Today’s workspace</div>
+                <div class="page-subtitle">
+                  Quick view of your current assignment, shift context, and key metrics.
+                </div>
+              </div>
+              <div class="badge">
+                <span class="badge-dot"></span>
+                <span id="badgeService">No service selected</span>
+              </div>
+            </div>
+
+            <div class="card-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Current assignment</div>
+                    <div class="card-subtitle">Service you’re working on this session</div>
+                  </div>
+                </div>
+                <div class="stat-value" id="statService">Unassigned</div>
+                <div class="stat-label" id="statServiceHint">
+                  Use the Service picker to choose where you’re working today.
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Session status</div>
+                    <div class="card-subtitle">High-level view of your shift</div>
+                  </div>
+                </div>
+                <div class="stat-value" id="statStatus">Ready</div>
+                <div class="stat-label">Prototype only · Live metrics will appear here in production.</div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Announcements</div>
+                    <div class="card-subtitle">Updates from HH / Cbiz operations</div>
+                  </div>
+                </div>
+                <ul style="font-size:0.8rem; color:var(--text-muted); margin-left:14px; margin-top:4px;">
+                  <li>Prototype environment: do not enter real customer data.</li>
+                  <li>Service scripts and compliance notes are placeholders for now.</li>
+                  <li>Use this layout as a reference for the production build.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Service picker -->
+          <div class="page" id="page-services" style="display:none;">
+            <div class="page-title-row">
+              <div>
+                <div class="page-title">Service picker</div>
+                <div class="page-subtitle">
+                  Choose which line of business you’re working on for this session.
+                </div>
+              </div>
+              <div class="badge">
+                <span class="badge-dot"></span>
+                <span>Multi-service routing</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Available services</div>
+                  <div class="card-subtitle">
+                    Select one to set your current assignment. In production, routing rules will apply.
+                  </div>
+                </div>
+              </div>
+
+              <div class="service-list" id="serviceList">
+                <button class="service-btn" data-service="Fundraising">
+                  <span class="service-name">Fundraising</span>
+                  <span class="service-desc">Donor outreach, pledge calls, and campaign follow-ups.</span>
+                </button>
+                <button class="service-btn" data-service="Collections">
+                  <span class="service-name">Collections</span>
+                  <span class="service-desc">Payment reminders, past-due follow-up, and resolution calls.</span>
+                </button>
+                <button class="service-btn" data-service="Customer Service">
+                  <span class="service-name">Customer Service</span>
+                  <span class="service-desc">General support, account questions, and issue resolution.</span>
+                </button>
+                <button class="service-btn" data-service="Sales">
+                  <span class="service-name">Sales</span>
+                  <span class="service-desc">Warm transfers, outbound offers, and upsell conversations.</span>
+                </button>
+                <button class="service-btn" data-service="Lead Generation">
+                  <span class="service-name">Lead Generation</span>
+                  <span class="service-desc">Qualification calls, discovery questions, and data capture.</span>
+                </button>
+                <button class="service-btn" data-service="Answering Service">
+                  <span class="service-name">Answering Service</span>
+                  <span class="service-desc">Front-line reception, message taking, and basic triage.</span>
+                </button>
+              </div>
+
+              <div class="helper-text">
+                In a live system, your selection would sync with routing, dialer, and reporting tools.
+              </div>
+            </div>
+          </div>
+
+          <!-- Resource center -->
+          <div class="page" id="page-resources" style="display:none;">
+            <div class="page-title-row">
+              <div>
+                <div class="page-title">Resource center</div>
+                <div class="page-subtitle">
+                  Scripts, quick links, and reference material for your current service.
+                </div>
+              </div>
+              <div class="badge">
+                <span class="badge-dot"></span>
+                <span>Placeholder links · Wireframe only</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Core resources</div>
+                  <div class="card-subtitle">
+                    Replace these with your real URLs (knowledge base, CRM, dialer, compliance docs).
+                  </div>
+                </div>
+              </div>
+
+              <ul class="resource-list">
+                <li class="resource-item">
+                  <div class="resource-meta">
+                    <span class="resource-title">Service-specific call scripts</span>
+                    <span class="resource-tagline">Openers, closers, and objection handling by line of business.</span>
+                  </div>
+                  <span class="resource-chip">Script library</span>
+                </li>
+                <li class="resource-item">
+                  <div class="resource-meta">
+                    <span class="resource-title">Knowledge base / FAQ</span>
+                    <span class="resource-tagline">Product, policy, and process answers for quick reference.</span>
+                  </div>
+                  <a href="#" class="resource-link">Placeholder link</a>
+                </li>
+                <li class="resource-item">
+                  <div class="resource-meta">
+                    <span class="resource-title">CRM / ticketing system</span>
+                    <span class="resource-tagline">Where you log interactions and track follow-ups.</span>
+                  </div>
+                  <a href="#" class="resource-link">Placeholder link</a>
+                </li>
+                <li class="resource-item">
+                  <div class="resource-meta">
+                    <span class="resource-title">Compliance & call quality</span>
+                    <span class="resource-tagline">Do-not-call, disclosures, and QA scorecards.</span>
+                  </div>
+                  <a href="#" class="resource-link">Placeholder link</a>
+                </li>
+              </ul>
+
+              <div class="helper-text">
+                In production, this section can be dynamic—showing different resources based on the selected service.
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile & settings -->
+          <div class="page" id="page-profile" style="display:none;">
+            <div class="page-title-row">
+              <div>
+                <div class="page-title">Profile & settings</div>
+                <div class="page-subtitle">
+                  Basic agent details and preferences for your remote setup.
+                </div>
+              </div>
+              <div class="badge">
+                <span class="badge-dot"></span>
+                <span>Local-only · Not saved yet</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Agent profile</div>
+                  <div class="card-subtitle">
+                    This prototype stores values only in this browser session.
+                  </div>
+                </div>
+              </div>
+
+              <form id="profileForm">
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="profileName">Display name</label>
+                    <input type="text" id="profileName" />
+                  </div>
+                  <div class="form-field">
+                    <label for="profileId">Agent ID</label>
+                    <input type="text" id="profileId" />
+                  </div>
+                  <div class="form-field">
+                    <label for="profileTimezone">Timezone</label>
+                    <select id="profileTimezone">
+                      <option value="">Select timezone</option>
+                      <option value="EST">EST</option>
+                      <option value="CST">CST</option>
+                      <option value="MST">MST</option>
+                      <option value="PST">PST</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="profilePreferredService">Preferred service</label>
+                    <select id="profilePreferredService">
+                      <option value="">No preference</option>
+                      <option value="Fundraising">Fundraising</option>
+                      <option value="Collections">Collections</option>
+                      <option value="Customer Service">Customer Service</option>
+                      <option value="Sales">Sales</option>
+                      <option value="Lead Generation">Lead Generation</option>
+                      <option value="Answering Service">Answering Service</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-grid" style="margin-top:10px;">
+                  <div class="form-field">
+                    <label for="profileNotes">Notes</label>
+                    <textarea id="profileNotes" rows="3" placeholder="Headset, internet, or workspace notes..."></textarea>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" class="btn btn-ghost" id="profileResetBtn">Reset</button>
+                  <button type="submit" class="btn btn-primary">
+                    <span>Save (local)</span>
+                  </button>
+                </div>
+                <div class="helper-text">
+                  In a live system, this would sync with your HR/operations profile and device checks.
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Simple state
+    const state = {
+      userName: "",
+      userId: "",
+      currentService: "",
+    };
+
+    // Elements
+    const loginOverlay = document.getElementById("loginOverlay");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const loginNameInput = document.getElementById("loginName");
+    const loginIdInput = document.getElementById("loginId");
+    const loginServiceSelect = document.getElementById("loginService");
+
+    const appContainer = document.getElementById("appContainer");
+    const headerUserName = document.getElementById("headerUserName");
+    const headerUserId = document.getElementById("headerUserId");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const navButtons = document.querySelectorAll(".nav-item-btn");
+    const pages = document.querySelectorAll(".page");
+
+    const badgeService = document.getElementById("badgeService");
+    const statService = document.getElementById("statService");
+    const statServiceHint = document.getElementById("statServiceHint");
+    const sidebarServiceLabel = document.getElementById("sidebarServiceLabel");
+
+    const serviceButtons = document.querySelectorAll(".service-btn");
+
+    const profileForm = document.getElementById("profileForm");
+    const profileName = document.getElementById("profileName");
+    const profileId = document.getElementById("profileId");
+    const profileTimezone = document.getElementById("profileTimezone");
+    const profilePreferredService = document.getElementById("profilePreferredService");
+    const profileNotes = document.getElementById("profileNotes");
+    const profileResetBtn = document.getElementById("profileResetBtn");
+
+    function updateServiceUI() {
+      const service = state.currentService;
+      if (!service) {
+        badgeService.textContent = "No service selected";
+        statService.textContent = "Unassigned";
+        statServiceHint.textContent = "Use the Service picker to choose where you’re working today.";
+        sidebarServiceLabel.textContent = "Unassigned";
+      } else {
+        badgeService.textContent = service;
+        statService.textContent = service;
+        statServiceHint.textContent = "You’re set to " + service + " for this session.";
+        sidebarServiceLabel.textContent = service;
+      }
+
+      serviceButtons.forEach((btn) => {
+        const s = btn.getAttribute("data-service");
+        btn.classList.toggle("active", s === service);
+      });
+    }
+
+    function showPage(pageId) {
+      pages.forEach((page) => {
+        page.style.display = page.id === "page-" + pageId ? "block" : "none";
+      });
+      navButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-page") === pageId);
+      });
+    }
+
+    // Login handling (prototype)
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = loginNameInput.value.trim();
+      const id = loginIdInput.value.trim();
+      if (!name || !id) {
+        loginError.style.display = "block";
+        return;
+      }
+      loginError.style.display = "none";
+
+      state.userName = name;
+      state.userId = id;
+      state.currentService = loginServiceSelect.value || "";
+
+      headerUserName.textContent = state.userName;
+      headerUserId.textContent = state.userId;
+      updateServiceUI();
+
+      // Prefill profile
+      profileName.value = state.userName;
+      profileId.value = state.userId;
+      if (state.currentService) {
+        profilePreferredService.value = state.currentService;
+      }
+
+      loginOverlay.style.display = "none";
+      appContainer.style.display = "flex";
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      // Simple reset for prototype
+      state.userName = "";
+      state.userId = "";
+      state.currentService = "";
+      loginNameInput.value = "";
+      loginIdInput.value = "";
+      loginServiceSelect.value = "";
+      updateServiceUI();
+      appContainer.style.display = "none";
+      loginOverlay.style.display = "flex";
+    });
+
+    // Navigation
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const page = btn.getAttribute("data-page");
+        showPage(page);
+      });
+    });
+
+    // Service selection
+    serviceButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const service = btn.getAttribute("data-service");
+        state.currentService = service;
+        updateServiceUI();
+      });
+    });
+
+    // Profile form (local only)
+    profileForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      // For now, just sync name/ID back to header and state
+      state.userName = profileName.value.trim() || state.userName;
+      state.userId = profileId.value.trim() || state.userId;
+      headerUserName.textContent = state.userName || "Agent";
+      headerUserId.textContent = state.userId || "ID";
+      state.currentService = profilePreferredService.value || state.currentService;
+      updateServiceUI();
+      alert("Profile saved locally for this session only.");
+    });
+
+    profileResetBtn.addEventListener("click", () => {
+      profileName.value = state.userName;
+      profileId.value = state.userId;
+      profileTimezone.value = "";
+      profilePreferredService.value = state.currentService || "";
+      profileNotes.value = "";
+    });
+
+    // Default page
+    showPage("dashboard");
+  </script>
+</body>
+</html>
